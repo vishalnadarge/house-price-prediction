@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: homevalue-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    # One worker + threads keeps memory low enough for small instances.
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CURRENCY_SYMBOL
+        value: "$"
+      # "western" -> 1,234,567   |   "indian" -> 12,34,567
+      - key: CURRENCY_GROUPING
+        value: western

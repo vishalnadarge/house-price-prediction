@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HomeValue AI – AI-powered home value estimates{% endblock %}</title>
+  <meta name="description" content="HomeValue AI estimates a home's value from its features using a trained machine learning model.">
+  <meta name="theme-color" content="#0a1a2f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e8f7e'/%3E%3Cpath d='M6 16 16 7l10 9v9H6z' fill='white'/%3E%3Crect x='13' y='17' width='6' height='8' fill='%230e8f7e'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <nav class="navbar navbar-expand-lg navbar-hv fixed-top" id="mainNav">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+        <span class="brand-mark"><i class="bi bi-house-heart-fill"></i></span>
+        <span>HomeValue <span class="brand-ai">AI</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+              aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#how-it-works">How it works</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#highlights">Highlights</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+            <a class="btn btn-gold btn-sm px-3" href="{{ url_for('predict') }}"><i class="bi bi-lightning-charge-fill me-1"></i>Predict Price</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="flash-stack" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category if category in ['success','danger','warning','info'] else 'info' }} alert-dismissible shadow-lg fade show" role="alert">
+          <i class="bi {{ {'success':'bi-check-circle-fill','danger':'bi-exclamation-octagon-fill','warning':'bi-exclamation-triangle-fill'}.get(category,'bi-info-circle-fill') }} me-2"></i>{{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="footer-hv">
+    <div class="container">
+      <div class="row gy-4 align-items-center">
+        <div class="col-md-6">
+          <a class="navbar-brand d-flex align-items-center gap-2 mb-2" href="{{ url_for('index') }}">
+            <span class="brand-mark"><i class="bi bi-house-heart-fill"></i></span>
+            <span>HomeValue <span class="brand-ai">AI</span></span>
+          </a>
+          <p class="mb-0 footer-muted">Machine-learning home value estimates, built with Python, Flask and scikit-learn.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a class="footer-link me-3" href="{{ url_for('index') }}">Home</a>
+          <a class="footer-link" href="{{ url_for('predict') }}">Predict Price</a>
+        </div>
+      </div>
+      <hr class="footer-rule">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-2 footer-muted small">
+        <span>&copy; {{ year }} HomeValue AI. All rights reserved.</span>
+        <span>Estimates are produced by a statistical model and are not financial or appraisal advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="loader-overlay" id="loader" hidden role="status" aria-live="assertive">
+    <div class="loader-card">
+      <div class="loader-house">
+        <i class="bi bi-house-fill"></i>
+        <span class="loader-ring"></span>
+      </div>
+      <h2>Crunching the numbers…</h2>
+      <p>The model is estimating your home's value.</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
