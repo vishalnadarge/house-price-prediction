@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Predict House Price – HomeValue AI{% endblock %}
+{% block body_class %}page-inner{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow"><i class="bi bi-house-gear-fill me-2"></i>Price estimator</span>
+    <h1>Tell us about the property</h1>
+    <p>Fill in every field. The more accurate your inputs, the more meaningful the estimate.</p>
+  </div>
+</section>
+
+<section class="container form-wrap">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <form method="post" action="{{ url_for('predict') }}" id="predictForm" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% for section in sections %}
+        <div class="form-card reveal">
+          <div class="form-card-head">
+            <span class="fc-icon"><i class="bi {{ section.icon }}"></i></span>
+            <div>
+              <h2>{{ section.title }}</h2>
+              {% if section.description %}<p>{{ section.description }}</p>{% endif %}
+            </div>
+          </div>
+          <div class="row g-3">
+            {% for f in section.fields %}
+            {% set err = errors.get(f.name) %}
+            <div class="col-md-6">
+              <label for="f_{{ f.name }}" class="form-label">{{ f.label }}</label>
+              <div class="input-group has-validation hv-input">
+                <span class="input-group-text"><i class="bi {{ f.icon }}"></i></span>
+                <input
+                  type="number"
+                  inputmode="{{ 'numeric' if f.type == 'integer' else 'decimal' }}"
+                  class="form-control{% if err %} is-invalid{% endif %}"
+                  id="f_{{ f.name }}"
+                  name="{{ f.name }}"
+                  value="{{ values.get(f.name, '') }}"
+                  placeholder="{{ f.placeholder }}"
+                  step="{{ f.step }}"
+                  {% if f.min is not none %}min="{{ f.min }}"{% endif %}
+                  {% if f.max is not none %}max="{{ f.max }}"{% endif %}
+                  required
+                  data-label="{{ f.label }}"
+                  data-type="{{ f.type }}"
+                  aria-describedby="h_{{ f.name }}">
+                <div class="invalid-feedback">{{ err or 'Please enter a valid value.' }}</div>
+              </div>
+              <div class="form-text" id="h_{{ f.name }}">
+                {{ f.help }}{% if f.min is not none and f.max is not none %} <span class="range-hint">({{ f.min }}–{{ f.max }})</span>{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+          <button type="submit" class="btn btn-gold btn-lg px-5 flex-grow-1 flex-sm-grow-0" id="submitBtn">
+            <i class="bi bi-lightning-charge-fill me-2"></i>Predict Price
+          </button>
+          <button type="reset" class="btn btn-outline-hv btn-lg px-4" id="resetBtn">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="side-card reveal">
+        <h3><i class="bi bi-cpu-fill me-2"></i>About the model</h3>
+        <ul class="list-unstyled side-list">
+          <li><span>Algorithm</span><strong>{{ model_label }}</strong></li>
+          <li><span>Input features</span><strong>{{ feature_count }}</strong></li>
+          <li><span>Output</span><strong>Estimated price</strong></li>
+        </ul>
+      </div>
+      <div class="side-card side-card-tint reveal">
+        <h3><i class="bi bi-lightbulb-fill me-2"></i>Tips</h3>
+        <ul class="tip-list">
+          <li>Use the same units your data was recorded in.</li>
+          <li>Values far outside typical homes can give unreliable estimates.</li>
+          <li>Change one input at a time to see its effect.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
